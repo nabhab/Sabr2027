@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النموذج الاسترشادي للاختبار الترشيحي - الفرع العلمي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+        }
+        .math-ltr {
+            direction: ltr;
+            display: inline-block;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Compact Sticky Header -->
+    <header class="bg-gradient-to-l from-indigo-950 via-blue-900 to-indigo-950 text-white shadow-md sticky top-0 z-50 border-b border-white/10">
+        <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+            
+            <!-- Title & Subject Dropdown -->
+            <div class="flex items-center gap-2 min-w-0">
+                <h1 class="text-xs sm:text-sm font-extrabold truncate text-blue-100 hidden md:block">
+                    النموذج الاسترشادي (العلمي)
+                </h1>
+                
+                <!-- Subject Filter Dropdown -->
+                <div class="relative">
+                    <select id="subject-select" onchange="filterSubject(this.value)" aria-label="اختر المادة"
+                        class="appearance-none bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold pl-7 pr-3 py-1.5 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer transition">
+                        <option value="all" class="text-slate-900 font-bold">جميع المواد (50)</option>
+                        <option value="science" class="text-slate-900 font-bold">العلوم (1 - 7)</option>
+                        <option value="physics" class="text-slate-900 font-bold">الفيزياء (8 - 15)</option>
+                        <option value="math" class="text-slate-900 font-bold">الرياضيات (16 - 35)</option>
+                        <option value="arabic" class="text-slate-900 font-bold">اللغة العربية (36 - 50)</option>
+                    </select>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-blue-200 pointer-events-none absolute left-2 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Compact Score & Actions -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="flex items-center gap-2 bg-white/10 px-2.5 py-1 rounded-xl border border-white/15 text-xs">
+                    <span title="تمت الإجابة" class="text-blue-200 font-semibold">
+                        <span id="answered-count" class="text-white font-bold">0</span>/50
+                    </span>
+                    <span class="text-white/20">|</span>
+                    <span title="الإجابات الصحيحة" class="text-emerald-300 font-bold">
+                        ✓ <span id="correct-count">0</span>
+                    </span>
+                    <span class="text-white/20">|</span>
+                    <span title="النسبة المئوية" class="text-amber-300 font-extrabold">
+                        <span id="score-percent">0</span>%
+                    </span>
+                </div>
+
+                <!-- Toggle Info Button -->
+                <button onclick="toggleNotice()" title="تعليمات الاختبار" class="p-1.5 bg-white/10 hover:bg-white/20 rounded-xl border border-white/15 transition text-blue-200 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </button>
+
+                <!-- Reset Button -->
+                <button onclick="resetQuiz()" title="إعادة الاختبار" class="p-1.5 bg-white/10 hover:bg-rose-500/30 rounded-xl border border-white/15 transition text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-3 sm:px-4 py-4">
+        
+        <!-- Collapsible Intro Notice (Hidden by default to maximize question space) -->
+        <div id="intro-notice" class="hidden bg-amber-50 border-r-4 border-amber-500 p-3 rounded-xl shadow-sm mb-4 items-start justify-between gap-3">
+            <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+                <strong>النموذج الاسترشادي للاختبار الترشيحي (الفرع العلمي - وزارة التربية):</strong> يضم كافة الأسئلة الـ 50 مع التصحيح الفوري والتفسير العلمي. يمكنك التنقل بين المواد من القائمة المنسدلة في الأعلى.
+            </div>
+            <button onclick="toggleNotice()" class="text-amber-700 hover:text-amber-950 p-1 shrink-0" title="إغلاق">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-container" class="space-y-5">
+            <!-- Rendered by JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-sm mt-12">
+        <p>تم إعداد هذا الاختبار التفاعلي بالاعتماد الحصري على النموذج الاسترشادي للاختبار الترشيحي - الفرع العلمي</p>
+        <p class="mt-2 text-indigo-300 font-bold text-base">إعداد الأستاذ نبهان النبهان</p>
+    </footer>
+
+    <!-- Modal for Reset Confirmation -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <h3 class="text-lg font-bold text-slate-900 mb-2">إعادة ضبط الاختبار</h3>
+            <p class="text-slate-600 text-sm mb-6">هل أنت متأكد من رغبتك في مسح جميع إجاباتك والبدء من جديد؟</p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">إلغاء</button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">نعم، ابدأ من جديد</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questionsData = [
+            // ================= مادة العلوم (1 - 7) =================
+            {
+                id: 1,
+                subject: 'science',
+                subjectName: 'مادة العلوم',
+                question: 'أفضل أنواع المنبهات وأكثرها استخداماً في التجارب المخبرية:',
+                options: ['الكيميائية', 'الحرارية', 'الكهربائية', 'الآلية'],
+                correct: 2,
+                explanation: 'تُعد المنبهات الكهربائية أفضل أنواع المنبهات وأكثرها استخداماً في التجارب المخبرية لسهولة التحكم بشدتها وزمن تأثيرها، وعدم إحداثها أضراراً في الأنسجة الحية غالباً.'
+            },
+            {
+                id: 2,
+                subject: 'science',
+                subjectName: 'مادة العلوم',
+                question: 'خلايا دبقية تشكّل غمد النخاعين حول بعض الألياف العصبية في الجهاز العصبي المحيطي:',
+                options: ['قليلة الاستطالات', 'شوان', 'البطانة العصبية', 'النجمية'],
+                correct: 1,
+                explanation: 'تقوم خلايا شوان بتشكيل غمد النخاعين في الجهاز العصبي المحيطي، بينما تقوم خلايا الدبق قليلة الاستطالات بتشكيله في الجهاز العصبي المركزي.'
+            },
+            {
+                id: 3,
+                subject: 'science',
+                subjectName: 'مادة العلوم',
+                question: 'أحد المنعكسات الآتية <u>ليس</u> بصلياً:',
+                options: ['إفراز اللعاب', 'السعال', 'البلع', 'إفراز العرق'],
+                correct: 3,
+                explanation: 'يقع مركز منعكس إفراز العرق في النخاع الشوكي (والوطاء)، بينما تقع مراكز إفراز اللعاب والسعال والبلع في البصلة السيسائية.'
+            },
+            {
+                id: 4,
+                subject: 'science',
+                subjectName: 'مادة العلوم',
+                question: 'لاحظ الشكل المجاور لبطينات الدماغ، الرقم الذي يشير إلى البطين الرابع:',
+                svg: `<svg viewBox="0 0 260 220" class="w-64 h-52 mx-auto my-3 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                        <!-- Brain outline -->
+                        <path d="M130,20 C75,20 40,60 40,105 C40,145 70,170 105,175 L105,205 L155,205 L155,175 C190,170 220,145 220,105 C220,60 185,20 130,20 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                        <!-- Lateral Ventricles (1) -->
+                        <path d="M122,55 C95,50 75,75 85,105 C92,115 112,100 122,85 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                        <path d="M138,55 C165,50 185,75 175,105 C168,115 148,100 138,85 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                        <!-- Foramen of Monro (2) -->
+                        <line x1="120" y1="88" x2="127" y2="96" stroke="#0284c7" stroke-width="2.5"/>
+                        <line x1="140" y1="88" x2="133" y2="96" stroke="#0284c7" stroke-width="2.5"/>
+                        <!-- Third Ventricle (3) -->
+                        <ellipse cx="130" cy="108" rx="6" ry="14" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                        <!-- Cerebral Aqueduct (Sylvius) -->
+                        <line x1="130" y1="122" x2="130" y2="145" stroke="#0284c7" stroke-width="3"/>
+                        <!-- Fourth Ventricle (4) -->
+                        <polygon points="130,145 118,162 130,180 142,162" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.5"/>
+                        <!-- Labels & Pointers -->
+                        <line x1="88" y1="68" x2="52" y2="55" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="38" y="58" font-size="14" font-weight="bold" fill="#0f172a">1</text>
+                        <line x1="122" y1="92" x2="52" y2="85" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="38" y="88" font-size="14" font-weight="bold" fill="#0f172a">2</text>
+                        <line x1="124" y1="110" x2="52" y2="115" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="38" y="118" font-size="14" font-weight="bold" fill="#0f172a">3</text>
+                        <line x1="130" y1="134" x2="175" y2="134" stroke="#1e293b" stroke-width="1"/>
+                        <text x="178" y="138" font-size="11" font-weight="bold" fill="#475569">قناة سيلفيوس</text>
+                        <line x1="118" y1="162" x2="52" y2="162" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="38" y="166" font-size="14" font-weight="bold" fill="#0f172a">4</text>
+                    </svg>`,
+                options: ['(1)', '(2)', '(4)', '(3)'],
+                correct: 2,
+                explanation: 'الرقم (1) يشير إلى البطينين الجانبيين، الرقم (2) فرجتا مونرو، الرقم (3) البطين الثالث، والرقم (4) يشير إلى البطين الرابع الواقع أسفل قناة سيلفيوس.'
+            },
+            {
+                id: 5,
+                subject: 'science',
+                subjectName: 'مادة العلوم',
+                question: 'أسفل القدمين أكثر مناطق الجسم حساسية للبرودة وذلك لغزارة جسيمات:',
+                options: ['باشيني', 'كراوس', 'روفيني', 'مايسنر'],
+                correct: 1,
+                explanation: 'جسيمات كراوس هي المستقبلات الحسية المسؤولة عن الإحساس بالبرودة وتغزر في أسفل القدمين.'
+            },
+            {
+                id: 6,
+                subject: 'science',
+                subjectName: 'مادة العلوم',
+                question: 'تنتقل اهتزازات الأمواج الصوتية من عظيمات السمع إلى غشاء:',
+                options: ['النافذة البيضية', 'الطبل', 'النافذة المدورة', 'رايسنر'],
+                correct: 0,
+                explanation: 'تنتقل الاهتزازات من غشاء الطبل إلى عظيمات السمع (المطرقة، السندان، الركاب)، وتنطبق صفيحة الركاب على غشاء النافذة البيضية فتنقل الاهتزازات إلى اللمف الخارجي.'
+            },
+            {
+                id: 7,
+                subject: 'science',
+                subjectName: 'مادة العلوم',
+                question: 'أي الغدد الصم الآتية تقع على الوجه السفلي للدماغ مرتبطة بالوطاء وتسيطر على عمل الغدد الصم الأخرى؟',
+                options: ['الكظرية', 'الدرقية', 'الصنوبرية', 'النخامية'],
+                correct: 3,
+                explanation: 'تقع الغدة النخامية على الوجه السفلي للدماغ وترتبط بالوطاء بالسويقة النخامية، وتُسمى سيدة الغدد الصم لأنها تفرز هرمونات تنظم عمل معظم الغدد الصم الأخرى.'
+            },
+
+            // ================= مادة الفيزياء (8 - 15) =================
+            {
+                id: 8,
+                subject: 'physics',
+                subjectName: 'مادة الفيزياء',
+                question: 'يُعطى طور الحركة في اللحظة $t$ في الحركة التوافقية البسيطة بالعلاقة:',
+                options: ['$\\varphi_0$', '$\\omega_0 t$', '$(\\omega_0 t + \\varphi_0)$', '$\\cos(\\omega_0 t + \\varphi_0)$'],
+                correct: 2,
+                explanation: 'في تابع المطال $x = X_{\\max}\\cos(\\omega_0 t + \\varphi_0)$، يُسمى المقدار $(\\omega_0 t + \\varphi_0)$ طور الحركة في اللحظة $t$، بينما $\\varphi_0$ هو الطور الابتدائي.'
+            },
+            {
+                id: 9,
+                subject: 'physics',
+                subjectName: 'مادة الفيزياء',
+                question: 'إنّ طبيعة حركة نواس الفتل غير المتخامد هي حركة:',
+                options: ['دورانية فقط', 'جيبية فقط', 'جيبية دورانية', 'جيبية انسحابية'],
+                correct: 2,
+                explanation: 'معادلة حركة نواس الفتل التفاضلية من الشكل $\\theta\'\' + \\omega_0^2 \\theta = 0$ وحلها تابع جيبي للزمن، وبما أنها حركة حول محور ثابت فهي حركة جيبية دورانية.'
+            },
+            {
+                id: 10,
+                subject: 'physics',
+                subjectName: 'مادة الفيزياء',
+                question: 'ساق متجانسة كتلتها $m$ نجعلها شاقولية، ونعلّقها إلى محور دوران $\\Delta$ أفقي ثابت، فإن الشرط الذي يجب أن يحققه محور الدوران حتى تشكّل الساق نواساً ثقلياً مركباً هو أن يكون:',
+                options: ['ماراً من منتصف الساق', 'ماراً من الطرف العلوي للساق', 'ماراً من مركز ثقل الساق', 'موازياً للساق'],
+                correct: 1,
+                explanation: 'يشترط في النواس الثقلي المركب ألا يمر محور الدوران بمركز عطالة الجسم ($d \\neq 0$). وبما أن الساق متجانسة فمركز ثقلها في منتصفها، لذا يجب تعليقها من طرفها العلوي (أو أي نقطة غير مركز ثقلها).'
+            },
+            {
+                id: 11,
+                subject: 'physics',
+                subjectName: 'مادة الفيزياء',
+                question: 'من ميزات السائل المثالي أنّه:',
+                options: ['قابل للانضغاط وعديم اللزوجة', 'غير قابل للانضغاط وعديم اللزوجة', 'قابل للانضغاط ولزوجته غير مهملة', 'غير قابل للانضغاط ولزوجته غير مهملة'],
+                correct: 1,
+                explanation: 'السائل المثالي هو سائل غير قابل للانضغاط (كثافته ثابتة)، عديم اللزوجة (لا توجد قوى احتكاك داخلي)، وجريانه مستقر وغير دوراني.'
+            },
+            {
+                id: 12,
+                subject: 'physics',
+                subjectName: 'مادة الفيزياء',
+                question: 'النبض الخاص لنوّاس ثقلي مركب من أجل سعات زاوية صغيرة، يُعطى بالعلاقة:',
+                options: ['$\\omega_0 = \\frac{I_\\Delta}{mgd}$', '$\\omega_0 = \\sqrt{\\frac{I_\\Delta}{mgd}}$', '$\\omega_0 = \\frac{mgd}{I_\\Delta}$', '$\\omega_0 = \\sqrt{\\frac{mgd}{I_\\Delta}}$'],
+                correct: 3,
+                explanation: 'من المعادلة التفاضلية للنواس الثقلي المركب $\\theta\'\' + \\frac{mgd}{I_\\Delta}\\theta = 0$ نجد أن $\\omega_0^2 = \\frac{mgd}{I_\\Delta}$ ومنه $\\omega_0 = \\sqrt{\\frac{mgd}{I_\\Delta}}$.'
+            },
+            {
+                id: 13,
+                subject: 'physics',
+                subjectName: 'مادة الفيزياء',
+                question: 'تهتز نقطة مادية بمرونة نابض ثابت صلابته $k$ بحركة توافقية بسيطة سعتها $X_{\\max}$، والطاقة الميكانيكية للجملة $E$، فتكون الطاقة الحركية للجملة عند نقطة مطالها $x = \\frac{X_{\\max}}{2}$ مساويةً:',
+                options: ['$E_k = \\frac{E}{4}$', '$E_k = \\frac{E}{3}$', '$E_k = \\frac{2E}{3}$', '$E_k = \\frac{3E}{4}$'],
+                correct: 3,
+                explanation: 'لدينا $E = \\frac{1}{2}kX_{\\max}^2$، وعند $x = \\frac{X_{\\max}}{2}$ تكون الطاقة الكامنة $E_p = \\frac{1}{2}kx^2 = \\frac{1}{4}(\\frac{1}{2}kX_{\\max}^2) = \\frac{E}{4}$. وبالتالي $E_k = E - E_p = E - \\frac{E}{4} = \\frac{3E}{4}$.'
+            },
+            {
+                id: 14,
+                subject: 'physics',
+                subjectName: 'مادة الفيزياء',
+                question: 'نواس فتل دوره الخاص $T_0$، نجعل طول سلك الفتل ربع ما كان عليه، فيصبح دوره الخاص $T_0\'$ يساوي:',
+                options: ['$\\frac{T_0}{2}$', '$\\frac{\\sqrt{3}T_0}{2}$', '$\\frac{2T_0}{\\sqrt{3}}$', '$2T_0$'],
+                correct: 0,
+                explanation: 'يتناسب ثابت فتل السلك عكساً مع طوله ($k \\propto \\frac{1}{L}$). عندما يصبح الطول $L\' = \\frac{L}{4}$ يزداد ثابت الفتل $4$ أضعاف ($k\' = 4k$). وبما أن $T_0 = 2\\pi\\sqrt{\\frac{I_\\Delta}{k}}$ فإن $T_0\' = \\frac{T_0}{\\sqrt{4}} = \\frac{T_0}{2}$.'
+            },
+            {
+                id: 15,
+                subject: 'physics',
+                subjectName: 'مادة الفيزياء',
+                question: 'وفق النسبية الخاصة إذا تحرك جسم ما بسرعة قريبة من سرعة الضوء فإنّ كتلته:',
+                options: ['تزداد', 'تقل', 'تنعدم', 'ثابتة'],
+                correct: 0,
+                explanation: 'وفق علاقة الكتلة النسبية $m = \\gamma m_0 = \\frac{m_0}{\\sqrt{1 - v^2/c^2}}$، عندما تقترب سرعة الجسم $v$ من سرعة الضوء $c$ يزداد معامل لورنتز $\\gamma$ فتزداد الكتلة التحريكية للجسم.'
+            },
+
+            // ================= مادة الرياضيات (16 - 35) =================
+            {
+                id: 16,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'لتكن $(u_n)_{n\\ge 0}$ متتالية معرّفة وفق: $u_n = n^2 + 1$ فإنّ $u_{10} = $:',
+                options: ['$11$', '$21$', '$51$', '$101$'],
+                correct: 3,
+                explanation: 'نعوض $n = 10$ في العلاقة: $u_{10} = (10)^2 + 1 = 100 + 1 = 101$.'
+            },
+            {
+                id: 17,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'لتكن $(u_n)_{n\\ge 0}$ متتالية هندسيّة معرّفة وفق: $u_n = 2^n$ فإنّ أساسها يساوي:',
+                options: ['$1$', '$2$', '$\\frac{1}{2}$', '$-\\frac{1}{2}$'],
+                correct: 1,
+                explanation: 'أساس المتتالية الهندسية $q = \\frac{u_{n+1}}{u_n} = \\frac{2^{n+1}}{2^n} = 2$.'
+            },
+            {
+                id: 18,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'لتكن $(u_n)_{n\\ge 1}$ متتالية معرّفة وفق: $u_n = (-1)^n$ فإنّ المتتالية:',
+                options: ['متزايدة', 'متزايدة تماماً', 'متناقصة', 'غير مطردة'],
+                correct: 3,
+                explanation: 'حدود المتتالية هي $-1, 1, -1, 1, \\dots$ فهي تتناوب بين القيمتين $-1$ و $1$، لذا فهي متتالية متناوبة (غير مطردة).'
+            },
+            {
+                id: 19,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'المجموع $1 + 2 + 3 + \\dots + 10$ يساوي:',
+                options: ['$16$', '$55$', '$66$', '$100$'],
+                correct: 1,
+                explanation: 'مجموع أول $n$ عدداً طبيعياً يُعطى بالقانون $S = \\frac{n(n+1)}{2} = \\frac{10 \\times 11}{2} = 55$.'
+            },
+            {
+                id: 20,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: '$(u_n)_{n\\ge 0}$ متتالية حسابية معرّفة وفق: $u_n = 3n + 1$ فإنّ أساسها يساوي:',
+                options: ['$-1$', '$1$', '$3$', '$-3$'],
+                correct: 2,
+                explanation: 'أساس المتتالية الحسابية $r = u_{n+1} - u_n = (3(n+1) + 1) - (3n + 1) = 3$.'
+            },
+            {
+                id: 21,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'ليكن التابع $f$ المعرّف على $\\mathbb{R}$ وفق: $f(x) = x^2 + 3x - 5$، إنّ $\\lim_{x \\to -\\infty} f(x)$ تساوي:',
+                options: ['$-\\infty$', '$+\\infty$', '$3$', '$0$'],
+                correct: 1,
+                explanation: 'نهاية كثير الحدود عند اللانهاية هي نهاية الحد المسيطر (الأعلى درجة): $\\lim_{x \\to -\\infty} (x^2) = (-\\infty)^2 = +\\infty$.'
+            },
+            {
+                id: 22,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'ليكن التابع $f$ المعرّف على $\\mathbb{R}$ وفق: $f(x) = \\sqrt{x^2 + 16}$ إنّ $\\lim_{x \\to 0} f(x)$ تساوي:',
+                options: ['$4$', '$5$', '$6$', '$8$'],
+                correct: 0,
+                explanation: 'التابع مستمر عند الصفر، نعوض مباشرة: $\\lim_{x \\to 0} \\sqrt{x^2 + 16} = \\sqrt{0 + 16} = \\sqrt{16} = 4$.'
+            },
+            {
+                id: 23,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'ليكن التابع $f$ المعرّف وفق: $f(x) = \\frac{3x + 1}{x - 3}$، إنّ مجموعة تعريف التابع $f$ هي:',
+                options: ['$\\mathbb{R}$', '$\\mathbb{R} \\setminus \\{1\\}$', '$\\mathbb{R} \\setminus \\{2\\}$', '$\\mathbb{R} \\setminus \\{3\\}$'],
+                correct: 3,
+                explanation: 'التابع كسري فهو معرّف بشرط أن المقام لا يساوي الصفر: $x - 3 \\neq 0 \\Rightarrow x \\neq 3$، أي $\\mathbb{R} \\setminus \\{3\\}$.'
+            },
+            {
+                id: 24,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'ليكن $C$ الخط البياني للتابع $f$ المعرّف على $\\mathbb{R} \\setminus \\{1\\}$ وفق: $f(x) = 2x + \\frac{1}{x - 1}$ معادلة المستقيم المقارب المائل لـ $C$ عند اللانهاية هي:',
+                options: ['$y = -x$', '$y = x$', '$y = -2x$', '$y = 2x$'],
+                correct: 3,
+                explanation: 'بما أن $\\lim_{x \\to \\pm\\infty} [f(x) - 2x] = \\lim_{x \\to \\pm\\infty} \\frac{1}{x - 1} = 0$، فإن المستقيم الذي معادلته $y = 2x$ مقارب مائل للخط البياني $C$.'
+            },
+            {
+                id: 25,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: '$\\lim_{x \\to 3} \\sin\\left(\\frac{\\pi}{6}x\\right) =$',
+                options: ['$1$', '$6$', '$+\\infty$', '$-\\infty$'],
+                correct: 0,
+                explanation: 'نعوض $x = 3$: $\\sin\\left(\\frac{3\\pi}{6}\\right) = \\sin\\left(\\frac{\\pi}{2}\\right) = 1$.'
+            },
+            {
+                id: 26,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'في معلم متجانس $(O, \\vec{i}, \\vec{j})$ لتكن النقطتان $A(1, 3)$ و $B(5, 1)$، إحداثيات منتصف القطعة المستقيمة $[AB]$ هي:',
+                options: ['$(6, 4)$', '$(2, 3)$', '$(3, 2)$', '$(4, 6)$'],
+                correct: 2,
+                explanation: 'إحداثيات المنتصف هي $\\left(\\frac{x_A + x_B}{2}, \\frac{y_A + y_B}{2}\\right) = \\left(\\frac{1 + 5}{2}, \\frac{3 + 1}{2}\\right) = (3, 2)$.'
+            },
+            {
+                id: 27,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'في معلم متجانس $(O, \\vec{i}, \\vec{j})$ ليكن الشعاع $\\vec{u} = 3\\vec{i} + 4\\vec{j}$ فإنّ $\\|\\vec{u}\\| = $:',
+                options: ['$5$', '$7$', '$12$', '$25$'],
+                correct: 0,
+                explanation: 'طويلة الشعاع $\\|\\vec{u}\\| = \\sqrt{x^2 + y^2} = \\sqrt{3^2 + 4^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$.'
+            },
+            {
+                id: 28,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'في معلم متجانس $(O, \\vec{i}, \\vec{j})$ إذا كان $\\vec{u}(1, 2)$ و $\\vec{v}(-2, 3)$ فإنّ الجداء السلمي للشعاعين يساوي:',
+                options: ['$1$', '$4$', '$5$', '$6$'],
+                correct: 1,
+                explanation: 'الجداء السلمي $\\vec{u} \\cdot \\vec{v} = x_1 x_2 + y_1 y_2 = (1)(-2) + (2)(3) = -2 + 6 = 4$.'
+            },
+            {
+                id: 29,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'في معلم متجانس $(O, \\vec{i}, \\vec{j})$ لتكن النقطتان $A(7, 1)$ و $B(2, 1)$ فإنّ طول القطعة المستقيمة $[AB]$ يساوي:',
+                options: ['$2$', '$3$', '$4$', '$5$'],
+                correct: 3,
+                explanation: '$AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2} = \\sqrt{(2 - 7)^2 + (1 - 1)^2} = \\sqrt{(-5)^2 + 0} = 5$.'
+            },
+            {
+                id: 30,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'في معلم متجانس $(O, \\vec{i}, \\vec{j})$ ميل المستقيم الذي معادلته $y = 5x - 2$ يساوي:',
+                options: ['$-2$', '$2$', '$-5$', '$5$'],
+                correct: 3,
+                explanation: 'في معادلة المستقيم من الشكل $y = mx + p$، أمثال $x$ تمثل الميل، وبالتالي الميل $m = 5$.'
+            },
+            {
+                id: 31,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'في معلم متجانس $(O, \\vec{i}, \\vec{j})$ إحداثيات مركز الدائرة التي معادلتها $(x + 2)^2 + (y - 3)^2 = 6$ هي:',
+                options: ['$(3, -2)$', '$(3, 2)$', '$(2, 3)$', '$(-2, 3)$'],
+                correct: 3,
+                explanation: 'معادلة الدائرة من الشكل $(x - x_0)^2 + (y - y_0)^2 = R^2$، وبالمطابقة نجد مركز الدائرة $(-2, 3)$.'
+            },
+            {
+                id: 32,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'في معلم متجانس للفراغ $(O, \\vec{i}, \\vec{j}, \\vec{k})$، الشعاع الناظم على المستوي الذي معادلته $x + 2y + 5z - 2 = 0$ هو:',
+                options: ['$\\vec{n}(1, 2, 5)$', '$\\vec{n}(2, 1, 5)$', '$\\vec{n}(1, 2, -2)$', '$\\vec{n}(1, 2, -5)$'],
+                correct: 0,
+                explanation: 'مركبات الشعاع الناظم على المستوي $ax + by + cz + d = 0$ هي أمثال المتغيرات $(a, b, c) = (1, 2, 5)$.'
+            },
+            {
+                id: 33,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'في معلم متجانس للفراغ $(O, \\vec{i}, \\vec{j}, \\vec{k})$، معادلة المستوي المارّ بالنقطة $A(1, 1, 0)$ هي:',
+                options: ['$x + y + 3z = 1$', '$x + y - 3z = 2$', '$x + y - z = 5$', '$2x + 3y - 3z = 6$'],
+                correct: 1,
+                explanation: 'نعوض إحداثيات النقطة $A(1, 1, 0)$ في المعادلات فنجد أن المعادلة الثانية تتحقق: $1 + 1 - 3(0) = 2$.'
+            },
+            {
+                id: 34,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'في معلم متجانس للفراغ $(O, \\vec{i}, \\vec{j}, \\vec{k})$ نصف قطر الكرة التي معادلتها $(x + 1)^2 + (y - 2)^2 + (z - 1)^2 = 16$ يساوي:',
+                options: ['$2$', '$4$', '$8$', '$16$'],
+                correct: 1,
+                explanation: 'بالمقارنة مع معادلة الكرة $(x - x_0)^2 + (y - y_0)^2 + (z - z_0)^2 = R^2$ نجد $R^2 = 16 \\Rightarrow R = 4$.'
+            },
+            {
+                id: 35,
+                subject: 'math',
+                subjectName: 'مادة الرياضيات',
+                question: 'في الشكل المرسوم جانباً لرباعي الوجوه $ABCD$، تقاطع المستويين $(AIJ)$ و $(ABC)$ هو:',
+                svg: `<svg viewBox="0 0 240 200" class="w-60 h-48 mx-auto my-3 bg-slate-50 rounded-xl border border-slate-200 p-2">
+                        <!-- Tetrahedron Edges -->
+                        <line x1="120" y1="25" x2="55" y2="125" stroke="#334155" stroke-width="2"/>
+                        <line x1="120" y1="25" x2="105" y2="170" stroke="#334155" stroke-width="2"/>
+                        <line x1="120" y1="25" x2="195" y2="135" stroke="#334155" stroke-width="2"/>
+                        <line x1="55" y1="125" x2="105" y2="170" stroke="#334155" stroke-width="2"/>
+                        <line x1="105" y1="170" x2="195" y2="135" stroke="#334155" stroke-width="2"/>
+                        <line x1="55" y1="125" x2="195" y2="135" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,5"/>
+                        <!-- Points I on BC and J on CD -->
+                        <circle cx="80" cy="147.5" r="3.5" fill="#dc2626"/>
+                        <circle cx="150" cy="152.5" r="3.5" fill="#dc2626"/>
+                        <!-- Plane AIJ lines -->
+                        <line x1="120" y1="25" x2="80" y2="147.5" stroke="#2563eb" stroke-width="2"/>
+                        <line x1="120" y1="25" x2="150" y2="152.5" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="3,3"/>
+                        <line x1="80" y1="147.5" x2="150" y2="152.5" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="3,3"/>
+                        <!-- Labels -->
+                        <text x="115" y="18" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+                        <text x="38" y="128" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+                        <text x="100" y="188" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+                        <text x="202" y="138" font-size="13" font-weight="bold" fill="#0f172a">D</text>
+                        <text x="64" y="158" font-size="13" font-weight="bold" fill="#dc2626">I</text>
+                        <text x="155" y="168" font-size="13" font-weight="bold" fill="#dc2626">J</text>
+                    </svg>`,
+                options: ['المستقيم $(AI)$', 'المستقيم $(AB)$', 'المستقيم $(IJ)$', 'المستقيم $(AJ)$'],
+                correct: 0,
+                explanation: 'النقطة $A$ مشتركة بين المستويين $(AIJ)$ و $(ABC)$، والنقطة $I$ تقع على القطعة $[BC]$ فهي تنتمي أيضاً للمستوي $(ABC)$ وإلى المستوي $(AIJ)$، إذاً فصلهما المشترك هو المستقيم $(AI)$.'
+            },
+
+            // ================= مادة اللغة العربية (36 - 50) =================
+            {
+                id: 36,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'مفرد كلمة (أنفاس) الواردة في البيت الأول:',
+                options: ['نَفَس', 'نَفْس', 'نفيس', 'مَنفَس'],
+                correct: 0,
+                explanation: 'مفرد كلمة (أنفاس) هو (نَفَس) بفتح الفاء، بمعنى النسيم أو الهواء المتنفس، أما (نَفْس) فجمعها أنفس ونفوس.'
+            },
+            {
+                id: 37,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'الفكرة الفرعية للبيت الثالث:',
+                options: ['انقسام الروح بين الغربة والوطن', 'الإحساس بالضياع بعيداً عن الوطن', 'انقسام الروح بين الماضي والحاضر', 'السير نحو المجهول في الغربة'],
+                correct: 0,
+                explanation: 'يقول الشاعر: "أنا المهاجر ذو نفسين واحدة تسير سيري وأخرى رهن أوطاني"، وهو يعبر بوضوح عن انقسام روحه بين جسده السائر في الغربة وروحه المعلقة بالوطن.'
+            },
+            {
+                id: 38,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'من مسوّغات رحيل الشاعر عن وطنه في البيت الرابع:',
+                options: ['البحث عن الأمان', 'البحث عن تحقيق الآمال', 'البحث عن الغنى والمال', 'البحث عن الحبيبة'],
+                correct: 1,
+                explanation: 'في قوله: "تقذفني منىً حثثت لها ركبي وأظعاني"، تدل كلمة (منىً) على الآمال والطموحات التي سعى الشاعر لتحقيقها.'
+            },
+            {
+                id: 39,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'المعنى المشترك بين البيت الثاني، وقول الشاعر المهجري (القروي) الآتي:<br><span class="text-indigo-800 font-semibold block mt-1">"يا نسيم البحر البليل سلامُ ... زارك اليوم صبُّك المستهامُ / إن تكن ما حركتني فلك العذرُ ... فقد غيّر المحبَّ السقامُ"</span>',
+                options: ['معرفة رياح الوطن الشاعرين', 'زيارة رياح الوطن الشاعرين', 'محبة الشاعرين رياح الوطن', 'إنكار رياح الوطن الشاعرين'],
+                correct: 2,
+                explanation: 'كلا الشاعرين المهجريين (نسيب عريضة والقروي) يتوجهان بالحب والشوق إلى النسيم والرياح القادمة من الوطن بوصفها رسولاً يحمل عبق الديار.'
+            },
+            {
+                id: 40,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'الشعور العاطفي في البيت الأول:',
+                options: ['الحزن', 'الحبّ', 'الإعجاب', 'الحنين'],
+                correct: 3,
+                explanation: 'تتجلّى عاطفة الحنين والشوق إلى الوطن ونسائمه العطرة في قوله: "تجرّ في ذيلها أنفاس ريحان".'
+            },
+            {
+                id: 41,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'ليست من سمات المذهب الإبداعي الواردة في النص:',
+                options: ['الذاتية', 'تمجيد الألم', 'متانة التراكيب', 'استخدام اللغة المأنوسة'],
+                correct: 2,
+                explanation: 'متانة التراكيب وجزالة الألفاظ من سمات المذهب الاتباعي، بينما الذاتية وتمجيد الألم واستخدام اللغة المأنوسة هي من سمات المذهب الإبداعي (الرومانسي).'
+            },
+            {
+                id: 42,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'من مصادر الموسيقا الداخلية الواردة في البيت الثاني:',
+                options: ['تكرار الكلمات', 'تكرار الأحرف الهامسة', 'الاشتقاقات المختلفة للجذر الواحد', 'استخدام المحسنات اللفظية'],
+                correct: 1,
+                explanation: 'في البيت الثاني "حسبتها نسمات الشيح فانطلقت من أسرها زفرات العاجز الواني" تكررت الأحرف الهامسة (السين، التاء، الحاء، الفاء، الكاف) لتوحي بهمس النسيم وتنهيدات الشاعر.'
+            },
+            {
+                id: 43,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'الصورة البيانية في قول الشاعر: (أنفاس ريحان)',
+                options: ['تشبيه تام الأركان', 'تشبيه بليغ', 'استعارة تصريحية', 'استعارة مكنية'],
+                correct: 3,
+                explanation: 'استعارة مكنية؛ حيث شبّه الشاعر الريحان بإنسان له أنفاس، فحذف المشبه به (الإنسان) وترك شيئاً من لوازمه وهو (أنفاس).'
+            },
+            {
+                id: 44,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'المحسن البديعي بين كلمتي (مشارقها - مغاربها) الواردتين في البيت الخامس:',
+                options: ['تصريع', 'جناس', 'طباق', 'مقابلة'],
+                correct: 2,
+                explanation: 'الجمع بين الكلمة وضدها (مشارقها × مغاربها) يُسمى طباق إيجاب.'
+            },
+            {
+                id: 45,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'تُعرب كلمة (سيري) الواردة في البيت الثالث ("تسيرُ سيري"):',
+                options: ['مفعول به', 'مفعول مطلق', 'حال', 'مضاف إليه'],
+                correct: 1,
+                explanation: '(سيري) مصدر منصوب من لفظ الفعل (تسير) يبيّن نوعه (مضاف إلى ياء المتكلم)، فهو مفعول مطلق منصوب وعلامة نصبه الفتحة المقدرة على ما قبل ياء المتكلم.'
+            },
+            {
+                id: 46,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'المحل الإعرابي لجملة (أجوب) الواردة في البيت الرابع ("بَعُدتُ عنها أجوبُ الأرضَ"):',
+                options: ['في محل رفع صفة', 'في محل نصب صفة', 'في محل رفع خبر', 'في محل نصب حال'],
+                correct: 3,
+                explanation: 'جملة فعلية وقعت بعد معرفة (تاء الفاعل المتحركة في بَعُدتُ) وتبين هيئة صاحب الحال، فهي في محل نصب حال.'
+            },
+            {
+                id: 47,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'العلّة الصرفية في كلمة (الواني):',
+                options: ['إعلال بالقلب', 'إعلال بالتسكين', 'إعلال بالحذف', 'إبدال'],
+                correct: 1,
+                explanation: 'أصلها (الوانِيُ)، تطرفت الياء بعد كسر فاستُثقلت الضمة عليها فسُكّنت، وهذا يُسمى إعلالاً بالتسكين.'
+            },
+            {
+                id: 48,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'كُتبت الهمزة على صورتها في كلمة (إيماني) لأنها:',
+                options: ['ماضي الفعل الرباعي', 'ماضي الفعل الخماسي', 'مصدر الفعل الرباعي', 'مصدر الفعل الخماسي'],
+                correct: 2,
+                explanation: '(إيمان) مصدر الفعل الرباعي (آمنَ) على وزن (أفعلَ - إفعالاً)، وهمزته همزة قطع مكسورة فتُكتب تحت الألف.'
+            },
+            {
+                id: 49,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                poem: true,
+                question: 'الترتيب الصحيح للكلمات الآتية حسب ورودها في معجم يأخذ بأوائل الكلمات (زفرات - الأرياح - ركبي):',
+                options: ['الأرياح - زفرات - ركبي', 'ركبي - الأرياح - زفرات', 'الأرياح - ركبي - زفرات', 'زفرات - ركبي - الأرياح'],
+                correct: 2,
+                explanation: 'نرد الكلمات إلى جذورها الثلاثية: الأرياح (روح -> ر)، ركبي (ركب -> ر)، زفرات (زفر -> ز). حرف الراء يسبق الزاي، وفي (روح) و(ركب) ننظر للحرف الثاني: الواو تسبق الكاف، لذا الترتيب: الأرياح - ركبي - زفرات.'
+            },
+            {
+                id: 50,
+                subject: 'arabic',
+                subjectName: 'مادة اللغة العربية',
+                isEssay: true,
+                question: 'سؤال التعبير الكتابي (اكتب في واحد من الموضوعين الآتيين):',
+                essayTopics: [
+                    {
+                        title: 'الموضوع الأول (مقالة اجتماعية - أخلاقية):',
+                        prompt: 'قال رسول الله صلى الله عليه وسلم: (إنّما بُعثتُ لأتمم مكارم الأخلاق). اكتب موضوعاً تتحدث فيه عن الأخلاق الحميدة الفاضلة مبرزاً دورها في بناء المجتمع.',
+                        outline: 'العناصر المقترحة للتخطيط: 1- المقدمة: مكانة الأخلاق في الرسالات السماوية وبناء الحضارات. 2- العرض: أثر الصدق والأمانة والتعاون في تماسك المجتمع، وانعكاس مكارم الأخلاق على الفرد والأسرة. 3- الخاتمة: الأخلاق مقياس رقي الأمم وبقائها.'
+                    },
+                    {
+                        title: 'الموضوع الثاني (مقالة وطنية - قومية):',
+                        prompt: 'قال الشاعر عبد الرحيم محمود: سأحمل روحي على راحتي وألقي بها في مهاوي الردى / فإما حياة تسرّ الصديق وإما ممات يغيظ العدى. اكتب مقالة تتحدث فيها عن الشهادة وأثرها في الفرد والمجتمع.',
+                        outline: 'العناصر المقترحة للتخطيط: 1- المقدمة: قدسية الوطن وواجب الدفاع عنه. 2- العرض: قيمة الشهادة وتضحية الشهداء في سبيل الحرية والكرامة، وأثر تضحياتهم في عزة المجتمع وصون الأجيال. 3- الخاتمة: تخليد ذكرى الشهداء والوفاء لدمائهم.'
+                    }
+                ]
+            }
+        ];
+
+        const poemHTML = `
+            <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-4 mb-4 text-slate-800">
+                <div class="text-xs font-bold text-indigo-700 mb-2 flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                    النص الأدبي - قال الشاعر نسيب عريضة في قصيدة (المهاجر):
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 text-sm md:text-base font-semibold text-slate-900 leading-relaxed">
+                    <div>١- أكُلّما هبّتِ الأرياحُ خافقـةً</div><div>تجرُّ في ذيلِها أنفاسَ رَيحانِ</div>
+                    <div>٢- حَسِبتُها نَسَماتِ الشّيحِ فانطلقَتْ</div><div>من أسرِها زَفَراتُ العاجزِ الواني</div>
+                    <div class="col-span-1 md:col-span-2 text-center text-indigo-400 text-xs tracking-widest my-0.5">* * * * * * * * * *</div>
+                    <div>٣- أنا المهاجـرُ ذو نفسينِ واحدةٌ</div><div>تسـيرُ سيري وأخرى رهنُ أوطاني</div>
+                    <div>٤- بَعُدتُ عنها أجوبُ الأرضَ تقذفُني</div><div>منىً، حثثتُ لها ركبي وأظعاني</div>
+                    <div>٥- ما إنْ أبالي مُقامي في مغاربِها</div><div>وفي مشارقِها حبّي وإيماني</div>
+                </div>
+            </div>
+        `;
+
+        let userAnswers = {};
+        let currentFilter = 'all';
+
+        const subjectBadgeColors = {
+            science: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            physics: 'bg-purple-100 text-purple-800 border-purple-200',
+            math: 'bg-blue-100 text-blue-800 border-blue-200',
+            arabic: 'bg-amber-100 text-amber-800 border-amber-200'
+        };
+
+        const arabicLetters = ['أ', 'ب', 'ج', 'د'];
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            const filtered = currentFilter === 'all' 
+                ? questionsData 
+                : questionsData.filter(q => q.subject === currentFilter);
+
+            let poemShown = false;
+
+            filtered.forEach((q) => {
+                // Show poem once before Arabic questions
+                if (q.poem && !poemShown) {
+                    const poemDiv = document.createElement('div');
+                    poemDiv.innerHTML = poemHTML;
+                    container.appendChild(poemDiv);
+                    poemShown = true;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 md:p-6 transition-all hover:shadow-md';
+                card.id = `q-card-${q.id}`;
+
+                const badgeClass = subjectBadgeColors[q.subject];
+                const userAnswer = userAnswers[q.id];
+                const isAnswered = userAnswer !== undefined;
+
+                let contentHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border ${badgeClass}">
+                            ${q.subjectName}
+                        </span>
+                        <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg">
+                            السؤال ${q.id} من 50
+                        </span>
+                    </div>
+                    <h2 class="text-base md:text-lg font-bold text-slate-900 leading-relaxed mb-4">
+                        <span class="text-indigo-600 ml-1">${q.id}-</span> ${q.question}
+                    </h2>
+                `;
+
+                if (q.svg) {
+                    contentHTML += `<div class="mb-4">${q.svg}</div>`;
+                }
+
+                if (q.isEssay) {
+                    contentHTML += `
+                        <div class="space-y-4">
+                            ${q.essayTopics.map(t => `
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                                    <h4 class="font-bold text-indigo-800 text-sm mb-1">${t.title}</h4>
+                                    <p class="text-slate-800 text-sm font-semibold mb-2 leading-relaxed">${t.prompt}</p>
+                                    <div class="text-xs text-slate-600 bg-white p-3 rounded-lg border border-slate-200/70">
+                                        ${t.outline}
+                                    </div>
+                                </div>
+                            `).join('')}
+                            <div class="pt-2">
+                                <label class="block text-xs font-bold text-slate-600 mb-1.5">مساحة للتدريب على كتابة المسودة أو الأفكار الرئيسية:</label>
+                                <textarea rows="4" oninput="handleEssayInput(${q.id}, this.value)" placeholder="اكتب أفكارك أو مسودة مقالتك هنا..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">${userAnswers[q.id] || ''}</textarea>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    contentHTML += `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">`;
+                    q.options.forEach((opt, idx) => {
+                        let btnStyle = 'bg-slate-50 hover:bg-indigo-50/70 border-slate-200 text-slate-800';
+                        let badgeStyle = 'bg-white text-slate-700 border-slate-300';
+                        let icon = '';
+
+                        if (isAnswered) {
+                            if (idx === q.correct) {
+                                btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-1 ring-emerald-500';
+                                badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                                icon = `<svg class="w-5 h-5 text-emerald-600 mr-auto shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+                            } else if (idx === userAnswer && userAnswer !== q.correct) {
+                                btnStyle = 'bg-rose-50 border-rose-500 text-rose-950 font-semibold';
+                                badgeStyle = 'bg-rose-600 text-white border-rose-600';
+                                icon = `<svg class="w-5 h-5 text-rose-600 mr-auto shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                            } else {
+                                btnStyle = 'bg-slate-50/50 border-slate-200 text-slate-400 opacity-75';
+                            }
+                        }
+
+                        contentHTML += `
+                            <button onclick="selectOption(${q.id}, ${idx})" ${isAnswered ? 'disabled' : ''} class="option-btn flex items-center gap-3 p-3.5 rounded-xl border text-right w-full ${btnStyle}">
+                                <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 ${badgeStyle}">
+                                    ${arabicLetters[idx]}
+                                </span>
+                                <span class="text-sm md:text-base leading-snug">${opt}</span>
+                                ${icon}
+                            </button>
+                        `;
+                    });
+                    contentHTML += `</div>`;
+
+                    if (isAnswered) {
+                        const isCorrect = userAnswer === q.correct;
+                        contentHTML += `
+                            <div class="mt-4 p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-blue-50/80 border-blue-200 text-slate-800'} text-sm leading-relaxed">
+                                <div class="font-bold mb-1 flex items-center gap-1.5 ${isCorrect ? 'text-emerald-700' : 'text-blue-800'}">
+                                    <span>${isCorrect ? '✓ إجابة صحيحة! أحسنت' : '💡 التفسير العلمي والحل الصحيح:'}</span>
+                                </div>
+                                <p>${q.explanation}</p>
+                            </div>
+                        `;
+                    }
+                }
+
+                card.innerHTML = contentHTML;
+                container.appendChild(card);
+            });
+
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise([container]).catch((err) => console.log(err));
+            }
+        }
+
+        function selectOption(questionId, optionIndex) {
+            if (userAnswers[questionId] !== undefined) return;
+            userAnswers[questionId] = optionIndex;
+            updateStats();
+            renderQuestions();
+        }
+
+        function handleEssayInput(questionId, val) {
+            if (val.trim().length > 0) {
+                userAnswers[questionId] = val;
+            } else {
+                delete userAnswers[questionId];
+            }
+            updateStats();
+        }
+
+        function updateStats() {
+            const answeredIds = Object.keys(userAnswers);
+            const answeredCount = answeredIds.length;
+            let correctCount = 0;
+
+            answeredIds.forEach(id => {
+                const q = questionsData.find(item => item.id == id);
+                if (q) {
+                    if (q.isEssay) {
+                        correctCount++;
+                    } else if (userAnswers[id] === q.correct) {
+                        correctCount++;
+                    }
+                }
+            });
+
+            document.getElementById('answered-count').textContent = answeredCount;
+            document.getElementById('correct-count').textContent = correctCount;
+            const percent = Math.round((correctCount / 50) * 100);
+            document.getElementById('score-percent').textContent = percent;
+        }
+
+        function filterSubject(subject) {
+            currentFilter = subject;
+            const selectEl = document.getElementById('subject-select');
+            if (selectEl && selectEl.value !== subject) {
+                selectEl.value = subject;
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderQuestions();
+        }
+
+        function toggleNotice() {
+            const notice = document.getElementById('intro-notice');
+            if (notice.classList.contains('hidden')) {
+                notice.classList.remove('hidden');
+                notice.classList.add('flex');
+            } else {
+                notice.classList.add('hidden');
+                notice.classList.remove('flex');
+            }
+        }
+
+        function resetQuiz() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            userAnswers = {};
+            updateStats();
+            renderQuestions();
+            closeResetModal();
+        }
+
+        // Initial render
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuestions();
+        });
+    </script>
+</body>
+</html>
